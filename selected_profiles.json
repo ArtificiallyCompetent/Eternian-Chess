@@ -1,4 +1,10 @@
 {
+  "beast": {
+    "skill": 0,
+    "ms": 100,
+    "classicChance": 0.36,
+    "classicLevel": 1
+  },
   "merman": {
     "skill": 1,
     "ms": 140,
@@ -21,6 +27,24 @@
     "skill": 3,
     "ms": 155,
     "classicChance": 0.1,
+    "classicLevel": 2
+  },
+  "trapjaw": {
+    "skill": 2,
+    "ms": 140,
+    "classicChance": 0.17,
+    "classicLevel": 2
+  },
+  "stinkor": {
+    "skill": 7,
+    "ms": 230,
+    "classicChance": 0.03,
+    "classicLevel": 4
+  },
+  "scareglow": {
+    "skill": 2,
+    "ms": 140,
+    "classicChance": 0.17,
     "classicLevel": 2
   }
 }

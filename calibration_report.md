@@ -86,3 +86,30 @@ Keep Mer-Man unchanged. Reduce Tri-Klops so that it is approximately equal befor
 - `candidate_scores.csv`: candidate-level results
 - `phase1`–`phase12`: individual run configurations, logs and raw game records
 - `runner.js`, `ChessCore.js`, `run_group.py`: local tournament code and original chess logic
+
+
+## 6 December 2026 — ScareGlow / Trap Jaw retuning
+
+The user supplied `eternian-calibration-games.pgn` containing 30 completed games:
+- ScareGlow vs Tri-Klops: 10–0–0 from ScareGlow's perspective (5 wins with White, 5 with Black).
+- ScareGlow vs Evil-Lyn: 10–0–0 (5 wins with each colour).
+- ScareGlow vs Skeletor: 10–0–0 (5 wins with each colour).
+- Trap Jaw was not included in this PGN, so no direct Trap Jaw game result is claimed.
+
+The then-current live Stockfish profiles were:
+- Tri-Klops: Skill 2 / 140 ms / 17% Classic substitution / Classic level 2.
+- Trap Jaw: Skill 6 / 220 ms / 5% Classic substitution / Classic level 3.
+- ScareGlow: Skill 10 / 280 ms / 0% Classic substitution / Classic level 4.
+
+**Change made:** Trap Jaw and ScareGlow now use exactly the Tri-Klops profile: Skill 2 / 140 ms / 17% Classic substitution / Classic level 2. This matches their underlying move-selection configuration; it does not guarantee identical results in every tournament, and ScareGlow's concealment power and Trap Jaw's capture animation remain intact.
+
+### ScareGlow Glow Out schedule update
+- Bot move 2: all remaining ScareGlow pieces glow out (existing full-army episode).
+- Bot move 4: all remaining ScareGlow pieces glow out (existing full-army episode).
+- Between four-piece episodes: one random ScareGlow piece glows out after every bot move, so at least one piece is concealed during each player turn.
+- At the existing random 5–8 bot-move interval: four random pieces glow out instead of one.
+- If a scheduled four-piece episode falls on a move where the player is in check, the app keeps the one-piece glow for that turn and advances the next four-piece interval.
+- ScareGlow's special glow-out dialogue is spoken only for full-army and four-piece episodes, not for routine one-piece turns, to avoid repetitive remarks.
+- The glow still clears after the player's move; chess legality is unchanged.
+
+This is a matched-profile adjustment based on the supplied calibration evidence, not a claim that Trap Jaw was directly measured in the PGN or that the new ScareGlow/Trap Jaw win rate has already been empirically verified.

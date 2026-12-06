@@ -912,7 +912,7 @@ function mergeUserRecords(current){return {...current};}
 // Keep the ScareGlow bot at the end of the list so older saved bot IDs remain valid.
 // Append rather than splice, so saved game bot indices retain their original meanings.
 BOTS.push({id:'scareglow',testBot:false,eloUnlock:775,points:0,name:'ScareGlow',alias:'The Ghostly Glow',emoji:'💀',accent:'#aeef9a',level:3,stars:4,rating:1200,
- style:'A memory challenge at roughly Tri-Klops strength. On his second and fourth turns, ScareGlow gradually makes every remaining piece in his army glow until its identity is concealed. Later, he hides four pieces every five to eight moves. The light fades after your move; chess rules stay the same.',
+ style:'A memory challenge at Tri-Klops engine strength. On his second and fourth turns, ScareGlow gradually makes every remaining piece in his army glow until its identity is concealed. Between major glow-outs, one random piece glows after each of his moves; every five to eight moves, four pieces glow instead. The light fades after your move; chess rules stay the same.',
  lines:{start:['Look closely, hero. Soon you will see nothing but light!','Remember my army before the glow takes over!'],
  move:['The shadows are getting brighter.','Remember what you saw!'],
  glow:['Behold my blinding radiance!','Can you remember which pieces hide in the light?'],
@@ -1360,29 +1360,39 @@ function initialScareState(){return {botMoves:0,nextAt:2,squares:[],startedAt:0}
 function cloneScare(sc){const s=sc||initialScareState();return {botMoves:Number(s.botMoves)||0,nextAt:Number(s.nextAt)||2,squares:Array.isArray(s.squares)?[...s.squares]:[],startedAt:Number(s.startedAt)||0};}
 function advanceScare(g,moverColor){
  if(BOTS[g.bot].id!=='scareglow')return false;
- const sc=g.scare||(g.scare=initialScareState());let activated=false;
+ const sc=g.scare||(g.scare=initialScareState());let majorGlow=false;
  if(moverColor===g.player){sc.squares=[];sc.startedAt=0;}
  else{
   sc.botMoves++;sc.squares=[];sc.startedAt=0;
-  // Mirror Stinkor's schedule exactly: all on moves 2 and 4,
-  // then four at each 5–8 bot-move interval (skip scheduled glow if player in check).
+  // Full-army glow-outs remain on bot moves 2 and 4.
+  // Between them, one random piece glows after every ScareGlow move.
+  // At the scheduled 5–8 move interval, four pieces glow instead.
   const fullGlow=sc.botMoves===2||sc.botMoves===4;
   const scheduled=sc.botMoves>=sc.nextAt;
-  if(fullGlow||scheduled){
+  const inCheck=C.checked(g.h.at(-1),g.player);
+  let glowCount=1;
+  if(fullGlow){
+   glowCount=64;
+   majorGlow=true;
    sc.nextAt=sc.botMoves===2?4:sc.botMoves+5+Math.floor(Math.random()*4);
-   const pos=g.h.at(-1);
-   if(fullGlow||!C.checked(pos,g.player)){
-    const candidates=[];
-    for(let i=0;i<128;i++)if(!(i&0x88)&&C.side(pos.b[i])===-g.player)candidates.push(i);
-    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-    sc.squares=fullGlow?candidates:candidates.slice(0,Math.min(candidates.length,4));
-    if(sc.squares.length){sc.startedAt=Date.now();activated=true;}
-   }
+  }else if(scheduled){
+   sc.nextAt=sc.botMoves+5+Math.floor(Math.random()*4);
+   if(!inCheck){glowCount=4;majorGlow=true;}
+   // If the player is in check, keep the usual single-piece glow so the
+   // "at least one piece each turn" rule still holds without a four-piece burst.
   }
+  const pos=g.h.at(-1),candidates=[];
+  for(let i=0;i<128;i++)if(!(i&0x88)&&C.side(pos.b[i])===-g.player)candidates.push(i);
+  for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+  sc.squares=candidates.slice(0,Math.min(candidates.length,glowCount));
+  if(sc.squares.length)sc.startedAt=Date.now();
+  else majorGlow=false;
  }
  if(!g.scareHistory)g.scareHistory=[initialScareState()];
  g.scareHistory.push(cloneScare(sc));
- return activated;
+ // Only major episodes trigger ScareGlow's spoken glow-out remarks.
+ // The routine single-piece glow is deliberately silent to avoid repetition.
+ return majorGlow;
 }
 
 const ANNOTATION_COLORS={orange:'#ff9e37',green:'#43d67a',red:'#f25756'};
@@ -2077,9 +2087,9 @@ const BOT_STOCKFISH_PROFILES={
     triklops:{skill:2,ms:140,classicChance:0.17,classicLevel:2},
     evillyn:{skill:3,ms:155,classicChance:0.16,classicLevel:2},
     skeletor:{skill:3,ms:155,classicChance:0.1,classicLevel:2},
-    trapjaw:{skill:6,ms:220,classicChance:.05,classicLevel:3},
+    trapjaw:{skill:2,ms:140,classicChance:0.17,classicLevel:2},
     stinkor:{skill:7,ms:230,classicChance:.03,classicLevel:4},
-    scareglow:{skill:10,ms:280,classicChance:0,classicLevel:4}
+    scareglow:{skill:2,ms:140,classicChance:0.17,classicLevel:2}
   };
 async function pickWithStockfish(s,g){
   const id=BOTS[g.bot].id,level=BOTS[g.bot].level;
